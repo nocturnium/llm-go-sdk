@@ -419,6 +419,26 @@ internally so it is tracked too.
 
 All tracker methods are safe for concurrent use.
 
+### Best-effort pricing
+
+`EstimateCost` and `ModelTokenPricing` match `DefaultPricing` by the exact
+`provider:model` key, so a model reached through OpenRouter, with a vendor prefix,
+a different case or a date suffix has no price. `LookupPricing` fills that gap:
+
+```go
+card, match, ok := llms.LookupPricing(llms.ProviderOpenRouter, "qwen/qwen3.8-27b")
+cost, match, ok := llms.EstimateCostBestEffort(provider, model, usage)
+```
+
+`match` is `PriceMatchExact`, `PriceMatchNormalized` (case, vendor prefix,
+separators, a trailing date or `-latest` removed) or `PriceMatchEstimated` (the
+same model from another provider, at the highest rate among them so the figure
+over-counts). `ok` is false when nothing credible matches, and it is never a zero
+price. `LookupPricingDetail` also returns the matched `DefaultPricing` key.
+
+Apply your own rates first, for example a tracker with custom pricing, and call
+the best-effort functions only for models those rates do not cover.
+
 `ModelUsage` fields include `Provider`, `Model`, `PromptTokens`,
 `CompletionTokens`, `CacheReadTokens`, `CacheCreationTokens`, `Requests`,
 `UnpricedRequests`, `EstimatedCost`, `FirstUsed`, and `LastUsed`. A non-zero

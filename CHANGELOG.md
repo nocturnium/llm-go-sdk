@@ -10,6 +10,8 @@ All notable changes to this project will be documented in this file.
 - OpenRouter implements `Decider` on its Decisions API (`/api/alpha/decisions`), defaulting to `typesafe/jev-1.14` (`WithDecisionModel` to change it).
 - A first-party Cloudflare Workers AI provider (`pkg/providers/cloudflare`, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`): chat and streaming through the OpenAI-compatible routes (default `@cf/openai/gpt-oss-120b`), embeddings (`@cf/baai/bge-m3`), decisions on Clef, Clef-flash, Clef-omni and Clairic, reranking (`bge-reranker-base`), FLUX.1 [schnell] images, Aura 2 speech, Whisper large-v3 turbo transcription, and model listing from the account catalog. Rate cards for these models come from Cloudflare's pricing page.
 - `openaicompat.ClientConfig.ErrorCodeMapper` lets a provider map its own error codes onto the canonical codes `llms.APIError` classifies.
+- `LookupPricing`, `LookupPricingDetail` and `EstimateCostBestEffort` price models `DefaultPricing` has no exact key for. A lookup tries an exact key, then a normalized id (case, vendor prefix, separators, trailing date or `-latest` stripped), then the same model from another provider at the highest rate among them; `PriceMatch` says which. `ModelTokenPricing` and `EstimateCost` are unchanged and stay exact-only, so apply your own override before calling the best-effort functions.
+- 72 `openrouter:` rate cards in `DefaultPricing` from openrouter.ai/api/v1/models, read 2026-12-13, including prompt-size tiers. These are OpenRouter's rates, which can differ from the vendor's own list price.
 
 ### Changed
 
